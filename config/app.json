@@ -1,6 +1,10 @@
 {
-  "appName": "Web App",
-  "packageName": "com.example.webapp",
+  "appName": "KONVEKSI CERDAS 2027",
+  "packageName": "com.web2apk.konveksicerdas20271bak",
   "orientation": "auto",
-  "permissions": ["internet", "network_state"]
+  "permissions": [
+    "notification",
+    "vibrate",
+    "wake_lock"
+  ]
 }

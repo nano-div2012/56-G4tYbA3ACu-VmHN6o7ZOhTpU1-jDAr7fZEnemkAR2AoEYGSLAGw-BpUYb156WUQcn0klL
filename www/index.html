@@ -1,11 +1,93 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#163d35">
+<title>Kalkulator Konveksi</title>
+<style>
+:root{--green:#163d35;--light:#eaf3ef;--bg:#f4f7f5;--ink:#17231f;--muted:#65736d;--line:#dce5e0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:760px;margin:auto;padding:18px}.hero{background:var(--green);color:white;padding:22px;border-radius:18px;margin-bottom:18px}
+.hero h1{margin:0 0 5px;font-size:24px}.hero p{margin:0;color:#d4e8dd;font-size:13px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #163d3509}
+h2{font-size:18px;margin:0 0 15px}.field{margin:12px 0}.field label{display:block;font-weight:650;font-size:14px;margin-bottom:6px}
+input{width:100%;padding:12px;border:1px solid #cbd7d0;border-radius:10px;font:inherit;background:white;color:var(--ink)}
+input:focus{outline:2px solid #8db7a5;border-color:var(--green)}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}
+.total{background:var(--light);border-radius:12px;padding:15px;margin:15px 0}.total small{display:block;color:var(--muted);font-weight:700;letter-spacing:.05em}.amount{font-size:27px;font-weight:800;color:var(--green);margin-top:3px}
+button{border:0;border-radius:10px;padding:12px 15px;font:700 15px inherit;cursor:pointer}
+.primary{background:var(--green);color:white;width:100%}.secondary{background:#edf2ef;color:var(--green)}.danger{background:#fff0ef;color:#a42b25;padding:8px 10px}
+.item{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0}.itemtop{display:flex;align-items:center;justify-content:space-between;gap:8px}.item strong{font-size:16px}.sub{font-size:13px;color:var(--muted);margin:5px 0}.itemtotal{font-weight:800;color:var(--green)}
+.summary{background:#f1f5f2;padding:14px;border-radius:12px;margin-top:14px}
+.calc-display{font-size:28px;font-weight:800;min-height:40px;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ops{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.ops button{font-size:19px}.ops button.active{background:var(--green);color:white}
+.calc-actions{display:flex;gap:8px}.calc-actions button{flex:1}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
+@media(max-width:480px){.wrap{padding:12px}.card{padding:15px}.hero h1{font-size:21px}.amount{font-size:24px}}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+<div class="wrap">
+<header class="hero"><h1>✂️ Kalkulator Konveksi</h1><p>Hitung pesanan produksi pakaian dengan mudah.</p></header>
+
+<section class="card">
+<h2>Data Pesanan</h2>
+<div class="field"><label for="model">1. Nama Model</label><input id="model" placeholder="Contoh: Kaos, Kemeja, Jaket"></div>
+<div class="field"><label for="kodi">2. Jumlah per Kodi</label><input id="kodi" type="number" min="0" step="1" value="1"><div class="hint">1 kodi = 20 pcs</div></div>
+<div class="field"><label for="harga">3. Harga per Kodi (Rp)</label><input id="harga" type="number" min="0" step="1" value="0" placeholder="Masukkan harga per kodi"></div>
+<div class="total"><small>4. TOTAL HARGA</small><div class="amount" id="total">Rp 0</div><div class="hint" id="pcs">20 pcs</div></div>
+<button class="primary" id="add">＋ Tambahkan Pesanan</button>
+</section>
+
+<section class="card">
+<h2>Daftar Pesanan</h2>
+<div id="list"><div class="hint">Belum ada pesanan yang ditambahkan.</div></div>
+<div class="summary" id="summary" hidden><div class="hint">TOTAL SELURUH PESANAN</div><div class="amount" id="grand">Rp 0</div><div class="hint" id="grandKodi"></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+<button class="secondary" id="export">Unduh CSV</button><button class="secondary" id="print">Cetak</button><button class="danger" id="clear">Hapus Semua</button>
+</div>
+</section>
+
+<section class="card">
+<h2>🧮 Kalkulator Tambahan</h2>
+<div class="total"><div class="hint">HASIL PERHITUNGAN</div><div class="calc-display" id="display">0</div></div>
+<div class="grid">
+<div class="field"><label for="angka1">Angka pertama</label><input id="angka1" type="number" value="0"></div>
+<div class="field"><label for="angka2">Angka kedua</label><input id="angka2" type="number" value="0"></div>
+</div>
+<div class="ops">
+<button class="secondary active" data-op="+">＋</button><button class="secondary" data-op="-">−</button><button class="secondary" data-op="*">×</button><button class="secondary" data-op="/">÷</button>
+</div>
+<div class="calc-actions"><button class="primary" id="calculate">= Hitung</button><button class="secondary" id="resetCalc">Reset</button></div>
+</section>
+<div class="footer">Kalkulator Konveksi • Data pesanan tersimpan otomatis di perangkat ini.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const rupiah=n=>'Rp '+Math.round(n||0).toLocaleString('id-ID');
+let orders=JSON.parse(localStorage.getItem('konveksi_orders')||'[]');
+let operator='+', calcResult=0;
+function updateTotal(){let k=Math.max(0,Number($('kodi').value)||0),h=Math.max(0,Number($('harga').value)||0);$('total').textContent=rupiah(k*h);$('pcs').textContent=(k*20).toLocaleString('id-ID')+' pcs';}
+['kodi','harga'].forEach(id=>$(id).addEventListener('input',updateTotal));
+function save(){localStorage.setItem('konveksi_orders',JSON.stringify(orders));render();}
+function render(){
+ const list=$('list'),summary=$('summary');
+ if(!orders.length){list.innerHTML='<div class="hint">Belum ada pesanan yang ditambahkan.</div>';summary.hidden=true;return;}
+ list.innerHTML=orders.map((o,i)=>`<div class="item"><div class="itemtop"><strong>${escapeHtml(o.model)}</strong><button class="danger" onclick="removeOrder(${i})">Hapus</button></div><div class="sub">${o.kodi} kodi × ${rupiah(o.harga)} • ${(o.kodi*20).toLocaleString('id-ID')} pcs</div><div class="itemtotal">${rupiah(o.total)}</div></div>`).join('');
+ let sum=orders.reduce((s,o)=>s+o.total,0),k=orders.reduce((s,o)=>s+o.kodi,0);
+ summary.hidden=false;$('grand').textContent=rupiah(sum);$('grandKodi').textContent=`Total ${k.toLocaleString('id-ID')} kodi • ${(k*20).toLocaleString('id-ID')} pcs`;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+window.removeOrder=i=>{orders.splice(i,1);save();};
+$('add').onclick=()=>{let model=$('model').value.trim(),k=Number($('kodi').value),h=Number($('harga').value);if(!model){alert('Masukkan nama model terlebih dahulu.');$('model').focus();return;}if(!(k>0)||!(h>0)){alert('Jumlah kodi dan harga harus lebih dari 0.');return;}orders.push({model,kodi:k,harga:h,total:k*h});save();$('model').value='';$('kodi').value='1';$('harga').value='0';updateTotal();$('model').focus();};
+$('clear').onclick=()=>{if(orders.length&&confirm('Hapus semua pesanan?')){orders=[];save();}};
+$('export').onclick=()=>{if(!orders.length){alert('Belum ada data pesanan.');return;}let rows=[['Nama Model','Jumlah Kodi','Jumlah Pcs','Harga per Kodi','Total'],...orders.map(o=>[o.model,o.kodi,o.kodi*20,o.harga,o.total])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='daftar-pesanan-konveksi.csv';a.click();URL.revokeObjectURL(a.href);};
+$('print').onclick=()=>window.print();
+document.querySelectorAll('[data-op]').forEach(btn=>btn.onclick=()=>{operator=btn.dataset.op;document.querySelectorAll('[data-op]').forEach(b=>b.classList.toggle('active',b===btn));});
+$('calculate').onclick=()=>{let x=Number($('angka1').value),y=Number($('angka2').value);if(operator==='/'&&y===0){$('display').textContent='Tidak bisa dibagi 0';return;}calcResult=operator==='+'?x+y:operator==='-'?x-y:operator==='*'?x*y:x/y;$('display').textContent=calcResult.toLocaleString('id-ID',{maximumFractionDigits:6});};
+$('resetCalc').onclick=()=>{$('angka1').value=0;$('angka2').value=0;$('display').textContent='0';operator='+';document.querySelectorAll('[data-op]').forEach((b,i)=>b.classList.toggle('active',i===0));};
+updateTotal();render();
+</script>
 </body>
 </html>
